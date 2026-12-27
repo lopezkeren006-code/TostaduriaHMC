@@ -1,0 +1,8 @@
+{
+  "UsarSqlServer": true,
+  "Servidor": "tcp:192.168.1.35,49328",
+  "BaseDatos": "TostaduriaMontecristo",
+  "AutenticacionWindows": false,
+  "UsuarioSql": "Tostaduria_app",
+  "ClaveSql": "Tost@duriaHMC26"
+}

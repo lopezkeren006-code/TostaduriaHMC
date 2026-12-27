@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows7.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>TostaduriaHMC</AssemblyName><RootNamespace>Tostaduria</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup><Content Include="Assets\cafe.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\LogoMontecristoReporte.jpeg" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\inicio-fondo-cafe.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="configuracion.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup><PackageReference Include="Microsoft.Data.SqlClient" Version="6.0.1" /></ItemGroup>
+  <ItemGroup>
+    <Compile Update="Formularios\FrmBuscarTrabajador.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Formularios\FrmBuscarTrabajador.Designer.cs"><DependentUpon>FrmBuscarTrabajador.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Formularios\FrmBuscarTrabajador.resx"><DependentUpon>FrmBuscarTrabajador.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Formularios\FrmEditarTrabajador.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Formularios\FrmEditarTrabajador.Designer.cs"><DependentUpon>FrmEditarTrabajador.cs</DependentUpon></Compile>
+    <Compile Update="Formularios\FrmEditarProducto.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Formularios\FrmEditarProducto.Designer.cs"><DependentUpon>FrmEditarProducto.cs</DependentUpon></Compile>
+    <Compile Update="Formularios\FrmBuscarProducto.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Formularios\FrmBuscarProducto.Designer.cs"><DependentUpon>FrmBuscarProducto.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Formularios\FrmBuscarProducto.resx"><DependentUpon>FrmBuscarProducto.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Formularios\FrmEmpaque.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Formularios\FrmEmpaque.Designer.cs"><DependentUpon>FrmEmpaque.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Formularios\FrmEmpaque.resx"><DependentUpon>FrmEmpaque.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Formularios\FrmEntradaCafe.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Formularios\FrmEntradaCafe.Designer.cs"><DependentUpon>FrmEntradaCafe.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Formularios\FrmEntradaCafe.resx"><DependentUpon>FrmEntradaCafe.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Formularios\FrmGastos.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Formularios\FrmGastos.Designer.cs"><DependentUpon>FrmGastos.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Formularios\FrmGastos.resx"><DependentUpon>FrmGastos.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Formularios\FrmInicio.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Formularios\FrmInicio.Designer.cs"><DependentUpon>FrmInicio.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Formularios\FrmInicio.resx"><DependentUpon>FrmInicio.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Formularios\FrmInventario.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Formularios\FrmInventario.Designer.cs"><DependentUpon>FrmInventario.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Formularios\FrmInventario.resx"><DependentUpon>FrmInventario.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Formularios\FrmLogin.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Formularios\FrmLogin.Designer.cs"><DependentUpon>FrmLogin.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Formularios\FrmLogin.resx"><DependentUpon>FrmLogin.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Formularios\FrmMenu.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Formularios\FrmMenu.Designer.cs"><DependentUpon>FrmMenu.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Formularios\FrmMenu.resx"><DependentUpon>FrmMenu.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Formularios\FrmPagos.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Formularios\FrmPagos.Designer.cs"><DependentUpon>FrmPagos.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Formularios\FrmPagos.resx"><DependentUpon>FrmPagos.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Formularios\FrmProduccionCafe.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Formularios\FrmProduccionCafe.Designer.cs"><DependentUpon>FrmProduccionCafe.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Formularios\FrmProduccionCafe.resx"><DependentUpon>FrmProduccionCafe.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Formularios\FrmReportes.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Formularios\FrmReportes.Designer.cs"><DependentUpon>FrmReportes.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Formularios\FrmReportes.resx"><DependentUpon>FrmReportes.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Formularios\FrmUsuarios.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Formularios\FrmUsuarios.Designer.cs"><DependentUpon>FrmUsuarios.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Formularios\FrmUsuarios.resx"><DependentUpon>FrmUsuarios.cs</DependentUpon></EmbeddedResource>
+  </ItemGroup>
+</Project>

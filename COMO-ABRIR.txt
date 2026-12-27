@@ -1,0 +1,30 @@
+﻿PROYECTO PARA VISUAL STUDIO 2022 CON DISEÑADOR
+
+1. Extrae TODO el ZIP en una carpeta nueva. No lo mezcles con la entrega anterior.
+2. Abre TostaduriaProfesional.sln en Visual Studio 2022.
+3. En el Explorador de soluciones, expande el proyecto y la carpeta Formularios.
+4. Clic derecho en FrmEntradaCafe.cs (o cualquier Frm...) > Ver diseñador.
+   También puedes seleccionar el archivo y pulsar Shift + F7.
+5. Para ver el código pulsa F7. Para ejecutar el sistema pulsa F5.
+
+Cada formulario tiene tres archivos:
+- FrmNombre.cs: comportamiento, botones y validaciones.
+- FrmNombre.Designer.cs: controles, posiciones y aspecto. Se actualiza desde el diseñador.
+- FrmNombre.resx: recursos del formulario.
+
+Formularios incluidos:
+FrmLogin, FrmMenu, FrmInicio, FrmEntradaCafe, FrmProduccionCafe,
+FrmEmpaque, FrmInventario, FrmPagos, FrmGastos, FrmReportes y FrmUsuarios.
+
+Los módulos se muestran dentro de FrmMenu al ejecutar; el encabezado y menú café pertenecen a FrmMenu. Al abrir el diseñador de un módulo verás sus campos, botones y tabla.
+
+Primera ejecución: crea tu administrador y contraseña (mínimo 8 caracteres).
+Datos locales: %LOCALAPPDATA%\TostaduriaProfesional\datos.json
+Es el mismo formato de la versión nueva anterior, por lo que conserva esos registros.
+No importa automáticamente los datos SQL Server del sistema original.
+El archivo .bak conserva el estado previo al último guardado; usa Usuarios y respaldos para exportar copias.
+
+Todos los pesos están en libras. Pagos: días trabajados x pago diario, períodos de 15 días.
+Nuevo / Limpiar vacía la captura, no elimina el historial guardado.
+Requiere Visual Studio 2022 con Desarrollo de escritorio .NET y .NET 8 SDK.
+Las pruebas integradas y los controles de existencias de la entrega anterior se conservan.

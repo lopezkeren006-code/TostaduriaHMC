@@ -1,0 +1,5 @@
+﻿{
+  "UsarSqlServer": true,
+  "Servidor": "STEFANY-LOPEZ\\SQLEXPRESS",
+  "BaseDatos": "TostaduriaMontecristo"
+}

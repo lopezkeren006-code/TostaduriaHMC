@@ -1,0 +1,15 @@
+ACTUALIZACION DEL SISTEMA DE TOSTADURIA HMC
+
+Este paquete incluye la version actualizada para Windows de 64 bits.
+
+INSTALACION EN LA OTRA PC
+1. Cierre completamente el Sistema de Tostaduria de Cafe.
+2. Desde el acceso directo, abra Propiedades y use "Abrir ubicacion del archivo" para ubicar la carpeta actual del programa.
+3. Haga una copia de seguridad de esa carpeta antes de reemplazar archivos.
+4. Extraiga el contenido de este paquete dentro de la carpeta actual del programa y permita reemplazar los archivos del programa.
+5. Conserve el archivo configuracion.json que ya esta en la computadora. Este paquete no lo incluye para no copiar ni sobrescribir credenciales SQL.
+6. Abra el programa con el mismo acceso directo. Si el acceso directo deja de funcionar, vuelva a crearlo apuntando a TostaduriaHMC.exe.
+
+NO elimine datos.json ni cambie la base SQL Server. La observacion usa la columna Nota existente en dbo.ProduccionesCafe.
+
+El paquete es autocontenido para Windows x64 y no requiere instalar .NET por separado.
