@@ -7,26 +7,43 @@ namespace Tostaduria;
 public sealed class ConfiguracionDatos
 {
     public bool UsarSqlServer { get; set; }
-    public string Servidor { get; set; } = @"PRINCIPAL\SQLEXPRESS";
-    public string BaseDatos { get; set; } = "TostaduriaMontecristo";
-    public bool AutenticacionWindows { get; set; } = true;
+    public string Servidor { get; set; } = "";
+    public string BaseDatos { get; set; } = "";
+    public bool AutenticacionWindows { get; set; }
     public string UsuarioSql { get; set; } = "";
     public string ClaveSql { get; set; } = "";
     public static ConfiguracionDatos Cargar()
     {
-        string ruta=Path.Combine(AppContext.BaseDirectory,"configuracion.json");
-        if(!File.Exists(ruta)) throw new FileNotFoundException("Falta configuracion.json. Compile el proyecto completo en Visual Studio.",ruta);
-        return JsonSerializer.Deserialize<ConfiguracionDatos>(File.ReadAllText(ruta))
-            ?? throw new Exception("configuracion.json está vacío.");
+        string ruta = Path.Combine(AppContext.BaseDirectory, "configuracion.json");
+        
+        if (!File.Exists(ruta)) throw new FileNotFoundException("Falta configuracion.json.", ruta);
+        
+        using var documento = JsonDocument.Parse(File.ReadAllText(ruta));
+        var raiz = documento.RootElement;
+
+        string conexionActiva = raiz.GetProperty("ConexionActiva").GetString() ?? "";
+
+        if (!raiz.GetProperty("Conexiones").TryGetProperty(conexionActiva, out var conexion)) 
+            throw new Exception("La conexion seleccionada no existe.");
+
+        var configuracion = conexion.Deserialize<ConfiguracionDatos>() ?? throw new Exception("Error al deserializar la configuración.");
+
+        configuracion.UsarSqlServer = raiz.GetProperty("UsarSqlServer").GetBoolean();
+
+        return configuracion;
     }
     public string CadenaConexion()
     {
-        if(string.IsNullOrWhiteSpace(Servidor) || string.IsNullOrWhiteSpace(BaseDatos))
+        if (string.IsNullOrWhiteSpace(Servidor) || string.IsNullOrWhiteSpace(BaseDatos))
             throw new Exception("Indique Servidor y BaseDatos en configuracion.json.");
-        var cadena=new SqlConnectionStringBuilder
+        var cadena = new SqlConnectionStringBuilder
         {
-            DataSource=Servidor,InitialCatalog=BaseDatos,IntegratedSecurity=AutenticacionWindows,
-            TrustServerCertificate=true,ConnectTimeout=8,ApplicationName="Tostaduria Hacienda Montecristo"
+            DataSource = Servidor,
+            InitialCatalog = BaseDatos,
+            IntegratedSecurity = AutenticacionWindows,
+            TrustServerCertificate = true,
+            ConnectTimeout = 8,
+            ApplicationName = "Tostaduria Hacienda Montecristo"
         };
         if (!AutenticacionWindows)
         {
@@ -35,7 +52,7 @@ public sealed class ConfiguracionDatos
             cadena.UserID = UsuarioSql;
             cadena.Password = ClaveSql;
         }
-        cadena["Encrypt"]=true;
+        cadena["Encrypt"] = true;
         return cadena.ConnectionString;
     }
 }
