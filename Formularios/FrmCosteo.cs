@@ -520,7 +520,19 @@ internal sealed class FrmCosteo : Form
         var t=new TableLayoutPanel { Dock=DockStyle.Fill,ColumnCount=2,Padding=new Padding(10) };
         void F(string s,Control c) { t.Controls.Add(new Label { Text=s,AutoSize=true }); c.Dock=DockStyle.Fill; t.Controls.Add(c); }
         F("Concepto",n); F("Tipo",e); F("Referencia opcional",origen); F("Monto aplicado (L)",m);
-        var ok=new Button { Text="Aceptar" }; ok.Click+=(_,_)=> { if(!string.IsNullOrWhiteSpace(n.Text) && e.SelectedIndex>=0) d.DialogResult=DialogResult.OK; else MessageBox.Show(d,"Indique concepto y tipo."); };
+        var ok=new Button { Text="Aceptar" };
+        ok.Click+=(_,_)=> {
+            try
+            {
+                CalculoCosteo.ValidarConcepto(n.Text.Trim());
+                if (e.SelectedIndex < 0) throw new ArgumentException("Seleccione el tipo de costo.");
+                d.DialogResult = DialogResult.OK;
+            }
+            catch (ArgumentException ex)
+            {
+                MessageBox.Show(d, ex.Message);
+            }
+        };
         t.Controls.Add(ok); d.Controls.Add(t);
         if(d.ShowDialog(this)!=DialogResult.OK) return;
         var fuente=origen.SelectedItem as Fuente;

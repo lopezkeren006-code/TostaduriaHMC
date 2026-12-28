@@ -1,4 +1,5 @@
 using System.Data;
+using System.Text;
 using Microsoft.Data.SqlClient;
 
 namespace Tostaduria;
@@ -114,6 +115,49 @@ public sealed partial class AlmacenSql
         => Ejecutar(c,t,$"CREATE TABLE #{nombre} (Id {tipo} NOT NULL PRIMARY KEY)");
     private static void Podar(SqlConnection c, SqlTransaction t, string tabla, string clave)
         => Ejecutar(c,t,$"DELETE fila FROM dbo.[{tabla}] fila WHERE NOT EXISTS(SELECT 1 FROM #{tabla} k WHERE k.Id=fila.[{clave}])");
+
+    private static void ValidarLongitudesCaptura(SqlConnection c, SqlTransaction t, Estado estado)
+    {
+        var limites = Leer(c, t, """
+            SELECT campos.Tabla, campos.Columna, col.max_length, col.system_type_id,
+                   CONVERT(int, COLLATIONPROPERTY(col.collation_name, 'CodePage'))
+            FROM (VALUES
+                ('EntradasCafe', 'Nota'), ('EntradasCafe', 'Proveedor'),
+                ('ProduccionesCafe', 'Nota'), ('Empaques', 'Nota'),
+                ('Pagos', 'Nota'), ('Gastos', 'Proveedor')
+            ) AS campos(Tabla, Columna)
+            JOIN sys.columns AS col ON col.object_id = OBJECT_ID(N'dbo.' + campos.Tabla, N'U')
+                AND col.name = campos.Columna
+            """, r => (Tabla: r.GetString(0), Columna: r.GetString(1), MaxBytes: r.GetInt16(2),
+                Tipo: r.GetByte(3), Pagina: r.IsDBNull(4) ? 0 : r.GetInt32(4)))
+            .ToDictionary(columna => (columna.Tabla, columna.Columna));
+
+        void Validar(string tabla, string columna, string campo, IEnumerable<string> valores)
+        {
+            if (!limites.TryGetValue((tabla, columna), out var limite))
+                throw new InvalidOperationException($"No se pudo leer el tamaño de dbo.{tabla}.{columna} en SQL Server.");
+            if (limite.MaxBytes == -1 || limite.Tipo is 35 or 99) return; // varchar(max), nvarchar(max), text y ntext
+
+            bool unicode = limite.Tipo is 231 or 239; // nvarchar y nchar
+            Encoding? codificacion = unicode ? null : CodePagesEncodingProvider.Instance.GetEncoding(limite.Pagina)
+                ?? Encoding.GetEncoding(limite.Pagina);
+            foreach (string valor in valores)
+            {
+                if (unicode && valor.Length > limite.MaxBytes / 2)
+                    throw new ArgumentException($"{campo} admite hasta {limite.MaxBytes / 2} unidades de texto UTF-16.");
+                if (codificacion != null && codificacion.GetByteCount(valor) > limite.MaxBytes)
+                    throw new ArgumentException($"{campo} admite hasta {limite.MaxBytes} bytes con la codificación de SQL Server.");
+            }
+        }
+
+        Validar("EntradasCafe", "Nota", "La observación de entrada", estado.Entradas.Select(x => x.Nota));
+        Validar("EntradasCafe", "Proveedor", "El proveedor de entrada", estado.Entradas.Select(x => x.Proveedor));
+        Validar("ProduccionesCafe", "Nota", "La observación de producción", estado.Producciones.Select(x => x.Nota));
+        Validar("Empaques", "Nota", "La observación de empaque", estado.Empaques.Select(x => x.Nota));
+        Validar("Pagos", "Nota", "La observación de pago", estado.Pagos.Select(x => x.Nota));
+        Validar("Gastos", "Proveedor", "El proveedor de gastos", estado.Gastos.Select(x => x.Proveedor));
+    }
+
     public void Guardar(Estado estado)
     {
         using var c=Abrir();using var t=c.BeginTransaction(IsolationLevel.Serializable);
@@ -121,6 +165,7 @@ public sealed partial class AlmacenSql
         using(var cmd=Comando(c,t,"SELECT Revision FROM dbo.ControlSistema WITH (UPDLOCK,HOLDLOCK) WHERE Id=1"))
             actual=Convert.ToInt64(cmd.ExecuteScalar() ?? throw new Exception("No existe ControlSistema. Ejecute el script SQL."));
         if(actual!=revision) throw new ConflictoDatosException();
+        ValidarLongitudesCaptura(c, t, estado);
         foreach (string lote in estado.Lotes)
             Ejecutar(c,t,"IF NOT EXISTS(SELECT 1 FROM dbo.LotesCafe WHERE Codigo=@p0) INSERT dbo.LotesCafe(Codigo) VALUES(@p0);",lote);
         foreach(var x in estado.TiemposTostadoReportes)

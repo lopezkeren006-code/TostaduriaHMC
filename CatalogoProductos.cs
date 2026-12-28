@@ -9,6 +9,8 @@ namespace Tostaduria
 {
     public static class CatalogoProductos
     {
+        private const int LongitudCodigo = 10;
+
         private static SqlConnection ConexionNueva() =>
             new SqlConnection(ConfiguracionDatos.Cargar().CadenaConexion());
 
@@ -36,6 +38,7 @@ namespace Tostaduria
 
         public static (string Codigo, string Nombre)? Buscar(string codigo)
         {
+            codigo = ValidarCodigo(codigo);
             try
             {
                 using var cn = ConexionNueva();
@@ -55,6 +58,7 @@ namespace Tostaduria
 
         public static decimal? OnzasRegistradas(string codigo)
         {
+            codigo = ValidarCodigo(codigo);
             try
             {
                 using var cn = ConexionNueva();
@@ -75,8 +79,8 @@ namespace Tostaduria
         internal static string ValidarCodigo(string codigo)
         {
             codigo = codigo.Trim();
-            if (codigo.Length == 0 || codigo.Length > 10)
-                throw new ArgumentException("Ingrese un código de 1 a 10 caracteres.");
+            if (codigo.Length == 0 || codigo.Length > LongitudCodigo)
+                throw new ArgumentException($"Ingrese un código de 1 a {LongitudCodigo} caracteres.");
             return codigo;
         }
 
@@ -95,7 +99,7 @@ namespace Tostaduria
             using var cn = ConexionNueva();
             using var cmd = new SqlCommand(
                 "INSERT INTO dbo.ProductosEmpaque (Codigo, Nombre, Activo) VALUES (@codigo, @nombre, 1)", cn);
-            cmd.Parameters.Add("@codigo", SqlDbType.VarChar, 10).Value = codigo;
+            cmd.Parameters.Add("@codigo", SqlDbType.VarChar, LongitudCodigo).Value = codigo;
             cmd.Parameters.Add("@nombre", SqlDbType.VarChar, 100).Value = nombre;
             cn.Open();
             try { cmd.ExecuteNonQuery(); }
@@ -112,7 +116,7 @@ namespace Tostaduria
             using var cn = ConexionNueva();
             using var cmd = new SqlCommand(
                 "UPDATE dbo.ProductosEmpaque SET Nombre = @nombre WHERE Codigo = @codigo AND Activo = 1", cn);
-            cmd.Parameters.Add("@codigo", SqlDbType.VarChar, 10).Value = codigo;
+            cmd.Parameters.Add("@codigo", SqlDbType.VarChar, LongitudCodigo).Value = codigo;
             cmd.Parameters.Add("@nombre", SqlDbType.VarChar, 100).Value = nombre;
             cn.Open();
             if (cmd.ExecuteNonQuery() != 1)
@@ -125,7 +129,7 @@ namespace Tostaduria
             using var cn = ConexionNueva();
             using var cmd = new SqlCommand(
                 "UPDATE dbo.ProductosEmpaque SET Activo = 0 WHERE Codigo = @codigo AND Activo = 1", cn);
-            cmd.Parameters.Add("@codigo", SqlDbType.VarChar, 10).Value = codigo;
+            cmd.Parameters.Add("@codigo", SqlDbType.VarChar, LongitudCodigo).Value = codigo;
             cn.Open();
             if (cmd.ExecuteNonQuery() != 1)
                 throw new InvalidOperationException("El producto ya no está activo o no existe. Cierre y vuelva a abrir la búsqueda.");

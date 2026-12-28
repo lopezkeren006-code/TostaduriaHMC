@@ -59,6 +59,14 @@ public sealed class CosteoGuardado
 
 internal static class CalculoCosteo
 {
+    private const int LongitudConcepto = 200;
+
+    internal static void ValidarConcepto(string concepto)
+    {
+        if (string.IsNullOrWhiteSpace(concepto) || concepto.Length > LongitudConcepto)
+            throw new ArgumentException($"Ingrese un concepto de 1 a {LongitudConcepto} caracteres.");
+    }
+
     public static CosteoGuardado Calcular(CosteoGuardado datos)
     {
         if (datos.Oro <= 0 || datos.Tostado <= 0 || datos.Tostado > datos.Oro)
@@ -70,7 +78,9 @@ internal static class CalculoCosteo
             ? datos.Pergamino.Value : throw new ArgumentException("Indique el peso de pergamino correspondiente al precio.");
         if (p.EstadoCafe == "Pergamino" && peso < datos.Oro)
             throw new ArgumentException("Revise el peso de pergamino y oro de la etapa indicada.");
-        if (datos.Detalles.Any(d => string.IsNullOrWhiteSpace(d.Concepto) || d.Monto < 0 || (d.Tipo != "Directo" && d.Tipo != "Indirecto")))
+        foreach (var detalle in datos.Detalles)
+            ValidarConcepto(detalle.Concepto);
+        if (datos.Detalles.Any(d => d.Monto < 0 || (d.Tipo != "Directo" && d.Tipo != "Indirecto")))
             throw new ArgumentException("Revise los conceptos y montos.");
         datos.Detalles.RemoveAll(d => d.Origen == "Cafe");
         datos.Detalles.Insert(0, new DetalleCosteo { Concepto = "Café", Tipo = "Directo", Monto = p.PrecioQuintal / p.LibrasQuintal * peso, Origen = "Cafe" });

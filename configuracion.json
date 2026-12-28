@@ -1,7 +1,6 @@
 {
   "UsarSqlServer": true,
-  // Produccion usara "Servidor" y Desarrollo usara "Local"
-  "ConexionActiva": "Servidor",
+  "ConexionActiva": "Local",
   "Conexiones": {
     "Local": {
       "Servidor": "STEFANY-LOPEZ\\SQLEXPRESS",

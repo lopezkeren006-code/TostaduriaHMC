@@ -541,7 +541,18 @@ namespace Tostaduria
                     return;
                 }
 
-                var p = CatalogoProductos.Buscar(codigo);
+                (string Codigo, string Nombre)? p;
+                try
+                {
+                    p = CatalogoProductos.Buscar(codigo);
+                }
+                catch (ArgumentException ex)
+                {
+                    LimpiarProducto();
+                    Pintar();
+                    Estilo.Mostrar(ex.Message);
+                    return;
+                }
 
                 if (p == null)
                 {

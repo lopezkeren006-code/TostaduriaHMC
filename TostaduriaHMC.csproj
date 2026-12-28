@@ -11,7 +11,7 @@
   <ItemGroup><Content Include="Assets\cafe.png" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\LogoMontecristoReporte.jpeg" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\inicio-fondo-cafe.png" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="configuracion.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="configuracion.json" CopyToOutputDirectory="Always" />
   </ItemGroup>
   <ItemGroup><PackageReference Include="Microsoft.Data.SqlClient" Version="6.0.1" /></ItemGroup>
   <ItemGroup>
