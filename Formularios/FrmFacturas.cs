@@ -9,9 +9,8 @@ public sealed class FrmFacturas : Form
     private readonly DateTimePicker fecha = Estilo.Fecha();
     private readonly ComboBox producto = new() { DropDownStyle=ComboBoxStyle.DropDownList };
     private readonly TextBox disponible = new() { ReadOnly=true };
-    private readonly NumericUpDown cantidad = Estilo.Numero(0, 1000000), precio = Estilo.Numero(2,10000000);
+    private readonly NumericUpDown cantidad = Estilo.Numero(0, 1000000);
     private readonly DataGridView tabla = Estilo.Tabla();
-    private readonly Label total = new() { AutoSize=true, Font=new Font("Segoe UI",12,FontStyle.Bold) };
     private readonly Label saldo = new() { AutoSize=true, Font=new Font("Segoe UI",12,FontStyle.Bold) };
     private readonly List<LineaFacturaBolsa> lineas = new();
     private List<SaldoProductoBolsa> existencias = new();
@@ -25,23 +24,23 @@ public sealed class FrmFacturas : Form
         raiz.RowStyles.Add(new RowStyle(SizeType.Absolute,58));
         var campos = new TableLayoutPanel { Dock=DockStyle.Fill, ColumnCount=2, RowCount=1 };
         campos.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50)); campos.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
-        campos.Controls.Add(Grupo("Datos de la factura",("Número de factura",numero),("Fecha",fecha),("Cliente",cliente)),0,0);
-        campos.Controls.Add(Grupo("Producto a entregar",("Producto",producto),("Bolsas disponibles",disponible),("Cantidad a entregar",cantidad),("Precio unitario (L)",precio)),1,0);
+        campos.Controls.Add(Grupo("Datos de la salida",("Número de referencia",numero),("Fecha",fecha),("Cliente",cliente)),0,0);
+        campos.Controls.Add(Grupo("Producto a entregar",("Producto",producto),("Bolsas disponibles",disponible),("Cantidad a entregar",cantidad)),1,0);
         raiz.Controls.Add(campos,0,0);
         var barra = new FlowLayoutPanel { Dock=DockStyle.Fill };
         barra.Controls.Add(Estilo.Boton("AGREGAR",(_,_)=>Estilo.Intentar(Agregar)));
         barra.Controls.Add(Estilo.Boton("QUITAR",(_,_)=>Estilo.Intentar(Quitar)));
-        barra.Controls.Add(Estilo.Boton("GUARDAR FACTURA",(_,_)=>Estilo.Intentar(Guardar)));
+        barra.Controls.Add(Estilo.Boton("GUARDAR SALIDA",(_,_)=>Estilo.Intentar(Guardar)));
         barra.Controls.Add(Estilo.Boton("NUEVA / LIMPIAR",(_,_)=>Estilo.Intentar(Nueva)));
-        barra.Controls.Add(Estilo.Boton("VER FACTURAS",(_,_)=>Estilo.Intentar(VerFacturas)));
+        barra.Controls.Add(Estilo.Boton("VER ENTREGAS",(_,_)=>Estilo.Intentar(VerFacturas)));
         raiz.Controls.Add(barra,0,1);
         foreach(string c in new[]{"Código","Producto","Presentación","Disponible antes","Entregar","Saldo restante"}) tabla.Columns.Add(c,c);
         tabla.Columns[1].FillWeight=220;
         raiz.Controls.Add(tabla,0,2);
         var pie = new FlowLayoutPanel { Dock=DockStyle.Fill, Padding=new Padding(4,10,0,0) };
-        pie.Controls.Add(total); pie.Controls.Add(saldo); raiz.Controls.Add(pie,0,3);
+        pie.Controls.Add(saldo); raiz.Controls.Add(pie,0,3);
         Controls.Add(raiz);
-        CambiosPendientes.Registrar(this, () => numero.TextLength > 0 || cliente.TextLength > 0 || lineas.Count > 0 || cantidad.Value > 0 || precio.Value > 0);
+        CambiosPendientes.Registrar(this, () => numero.TextLength > 0 || cliente.TextLength > 0 || lineas.Count > 0 || cantidad.Value > 0);
         producto.SelectedIndexChanged += (_,_)=> MostrarDisponible();
         Refrescar();
     }
@@ -81,12 +80,12 @@ public sealed class FrmFacturas : Form
     private static string Nombre(string producto) => producto.Contains(" - ") ? producto[(producto.IndexOf(" - ",StringComparison.Ordinal)+3)..] : producto;
     private void Agregar()
     {
-        if(producto.SelectedItem is not SaldoProductoBolsa x || cantidad.Value<=0 || precio.Value<=0) throw new Exception("Seleccione un producto disponible e ingrese cantidad y precio.");
+        if(producto.SelectedItem is not SaldoProductoBolsa x || cantidad.Value<=0) throw new Exception("Seleccione un producto disponible e ingrese la cantidad.");
         int q=(int)cantidad.Value;
         int usado=lineas.Where(l=>l.Producto==x.Producto && l.Onzas==x.Onzas).Sum(l=>l.Cantidad);
         if(q>x.Disponibles-usado) throw new Exception("La cantidad supera las bolsas disponibles.");
-        lineas.Add(new LineaFacturaBolsa { Producto=x.Producto, Onzas=x.Onzas, Cantidad=q, Precio=precio.Value });
-        cantidad.Value=0; precio.Value=0; Pintar(); MostrarDisponible();
+        lineas.Add(new LineaFacturaBolsa { Producto=x.Producto, Onzas=x.Onzas, Cantidad=q });
+        cantidad.Value=0; Pintar(); MostrarDisponible();
     }
     private void Quitar()
     {
@@ -105,28 +104,27 @@ public sealed class FrmFacturas : Form
             tabla.Rows.Add(Codigo(l.Producto),Nombre(l.Producto),l.Onzas.ToString("0.#")+" oz",antes,l.Cantidad,antes-l.Cantidad);
             usados[k]=usados.GetValueOrDefault(k)+l.Cantidad;
         }
-        total.Text="Total factura: "+Estilo.Dinero(lineas.Sum(l=>l.Total))+"     ";
         saldo.Text="Bolsas a entregar: "+lineas.Sum(l=>l.Cantidad);
     }
     private void Guardar()
     {
         repo.RegistrarFacturaBolsas(numero.Text,fecha.Value,cliente.Text,lineas);
-        Limpiar(); Refrescar(); Estilo.Mostrar("Factura registrada. Se descontaron las bolsas entregadas.");
+        Limpiar(); Refrescar(); Estilo.Mostrar("Salida registrada. Se descontaron las bolsas entregadas.");
     }
-    private void Limpiar() { numero.Clear(); cliente.Clear(); fecha.Value=DateTime.Today; cantidad.Value=0; precio.Value=0; lineas.Clear(); }
+    private void Limpiar() { numero.Clear(); cliente.Clear(); fecha.Value=DateTime.Today; cantidad.Value=0; lineas.Clear(); }
     private void Nueva()
     {
-        if(lineas.Count>0 && MessageBox.Show(this,"¿Descartar la factura sin guardar?","Nueva factura",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes) return;
+        if(lineas.Count>0 && MessageBox.Show(this,"¿Descartar la salida sin guardar?","Nueva salida",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes) return;
         Limpiar(); repo.ActualizarDesdeServidor(); Refrescar();
     }
     private void VerFacturas()
     {
         repo.ActualizarDesdeServidor();
-        using var f=new Form { Text="Facturas registradas", Size=new Size(900,520), StartPosition=FormStartPosition.CenterParent };
+        using var f=new Form { Text="Entregas registradas", Size=new Size(900,520), StartPosition=FormStartPosition.CenterParent };
         var grid=Estilo.Tabla(); f.Controls.Add(grid);
-        foreach(string c in new[]{"Factura","Fecha","Cliente","Producto","Bolsas","Precio (L)","Total (L)"}) grid.Columns.Add(c,c);
+        foreach(string c in new[]{"Referencia","Fecha","Cliente","Producto","Bolsas"}) grid.Columns.Add(c,c);
         foreach(var factura in repo.Datos.FacturasBolsas.OrderByDescending(x=>x.Fecha))
-            foreach(var l in factura.Lineas) grid.Rows.Add(factura.Numero,factura.Fecha.ToString("dd/MM/yyyy"),factura.Cliente,l.Producto,l.Cantidad,l.Precio.ToString("N2"),l.Total.ToString("N2"));
+            foreach(var l in factura.Lineas) grid.Rows.Add(factura.Numero,factura.Fecha.ToString("dd/MM/yyyy"),factura.Cliente,l.Producto,l.Cantidad);
         f.ShowDialog(this);
     }
     public void Actualizar() { repo.ActualizarDesdeServidor(); Refrescar(); }

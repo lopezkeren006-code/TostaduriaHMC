@@ -41,7 +41,7 @@ public sealed partial class Repositorio
         ExigirSesion();
         numero = numero.Trim(); cliente = cliente.Trim();
         Requerir(numero.Length is > 0 and <= 80 && cliente.Length is > 0 and <= 150, "Ingrese número de factura y cliente.");
-        Requerir(lineas.Count > 0 && lineas.All(l => l.Cantidad > 0 && l.Precio > 0 && l.Precio <= 10000000 && l.Precio == decimal.Round(l.Precio, 2)), "Revise las cantidades y precios.");
+        Requerir(lineas.Count > 0 && lineas.All(l => l.Cantidad > 0), "Revise las cantidades.");
         Cambiar(d =>
         {
             Requerir(d.CorteEmpaquesFacturas.HasValue, "El control de facturas no está inicializado.");

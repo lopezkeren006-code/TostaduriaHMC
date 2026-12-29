@@ -1,6 +1,6 @@
 {
   "UsarSqlServer": true,
-  "ConexionActiva": "Local",
+  "ConexionActiva": "Servidor",
   "Conexiones": {
     "Local": {
       "Servidor": "STEFANY-LOPEZ\\SQLEXPRESS",

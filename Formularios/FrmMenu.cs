@@ -66,7 +66,7 @@ namespace Tostaduria
             panelMenu.Controls.Add(btnCosteo);
             panelMenu.Controls.SetChildIndex(btnCosteo, panelMenu.Controls.GetChildIndex(btnCotizaciones) + 1);
 
-            var btnFacturas = Estilo.Boton("Facturas", (_, _) => Abrir("Facturas", () => new FrmFacturas(repo)));
+            var btnFacturas = Estilo.Boton("Salida de bolsas", (_, _) => Abrir("Facturas", () => new FrmFacturas(repo)));
             btnFacturas.BackColor = btnReportes.BackColor;
             btnFacturas.Size = btnReportes.Size;
             panelMenu.Controls.Add(btnFacturas);
@@ -274,7 +274,7 @@ namespace Tostaduria
                         area.Controls.Remove(anterior);
                     }
 
-                    titulo.Text = nombre == "Gastos" ? "Costos" : nombre == "Facturas" ? "Facturas / Salida de bolsas" : nombre;
+                    titulo.Text = nombre == "Gastos" ? "Costos" : nombre == "Facturas" ? "Salida de bolsas" : nombre;
                     paginaActual = nombre;
                     btnSiguiente.Visible = formulario is not FrmInicio && PasoSiguiente() != null;
                     btnAtras.Visible = PasoAnterior() != null;
